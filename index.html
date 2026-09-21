@@ -2,14 +2,291 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=index.php">
-  <title>Redirecting to TSA Shop...</title>
-  <script>
-    window.location.replace("index.php");
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSA — The Future of Shopping</title>
+  <meta name="description" content="Premium futuristic shopping experience for tech, fashion, lifestyle, and AI-curated essentials.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 50px;">
-  <h2>Redirecting to TSA Shop...</h2>
-  <p>If you are not redirected automatically, <a href="index.php">click here to enter the store</a>.</p>
+<body>
+  <header class="topbar">
+    <div class="nav">
+      <a class="logo" href="#" aria-label="TSA Shop">
+        <span class="logo-mark" aria-hidden="true"><b>T</b><i>S</i></span>
+        <span class="logo-word">TSA<span>.</span></span>
+        <small>FUTURE EDIT</small>
+      </a>
+
+      <button class="location" type="button" onclick="showToast('Delivery is available across India with standard and express shipping.', 'info')">
+        <span class="location-pin" aria-hidden="true"></span>
+        <span>Deliver to<br><b>India</b></span>
+      </button>
+
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search for products, brands and more" autocomplete="off">
+        <button id="searchBtn" type="button" aria-label="Search">⌕</button>
+      </div>
+
+      <div class="header-actions">
+        <a class="login-btn" id="loginBtn" href="#">Login</a>
+        <a class="nav-link" href="#">Register</a>
+        <button class="wishlist-btn" id="wishlistBtn" type="button" aria-label="View wishlist">
+          <span aria-hidden="true">♡</span><span>Wishlist</span>
+        </button>
+        <button class="cart-btn" id="cartBtn" type="button" aria-label="View Cart">
+          <span aria-hidden="true">Bag</span> <b id="cartCount">0</b>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="categories" aria-label="Product categories">
+    <div class="category-inner" id="categoryBar"></div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Built for what’s next</span>
+        <h1>THE FUTURE OF<br><strong>SHOPPING</strong> IS HERE.</h1>
+        <p>Discover products designed for the way you live, work, and create — with intelligence, elegance, and a better everyday ritual.</p>
+        <div class="hero-actions">
+          <button class="shop-now" type="button" onclick="scrollToProducts()">Explore Collection</button>
+          <button class="hero-secondary" type="button" onclick="scrollToCategories()">Discover What’s New</button>
+        </div>
+        <div class="hero-meta">
+          <span class="meta-pill">New drop</span>
+          <span class="meta-pill">AI curated</span>
+          <span class="meta-pill">Free shipping</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-glow"></div>
+        <div class="hero-product">
+          <div class="float-badge one">New drop</div>
+          <div class="float-badge two">Limited</div>
+          <div class="float-badge three">AI curated</div>
+          <div class="float-badge four">Free shipping</div>
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80" alt="Premium futuristic product showcase">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="categorySection">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Smart discovery</span>
+          <h2>What are you looking for?</h2>
+        </div>
+      </div>
+      <div class="category-cards" id="categoryCards"></div>
+    </section>
+
+    <section class="section" id="assistantSection">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">AI shopping assistant</span>
+          <h2>Shop with intelligence.</h2>
+        </div>
+      </div>
+
+      <div class="ai-shell">
+        <div class="ai-panel">
+          <div class="ai-query">
+            <span class="ai-orb" aria-hidden="true"></span>
+            <input value="I need a minimalist laptop setup under ₹1,00,000." aria-label="AI shopping prompt">
+            <button type="button">Generate setup</button>
+          </div>
+
+          <div class="ai-inline-tag">
+            <span class="query-chip">Laptop setup</span>
+          </div>
+
+          <div class="ai-results">
+            <article class="ai-card">
+              <h4>Orbital Pro 14</h4>
+              <div class="line"><span>Price</span><strong>₹94,999</strong></div>
+              <div class="line"><span>Rating</span><strong>4.9 ★</strong></div>
+              <div class="line"><span>Match</span><strong class="match">96%</strong></div>
+              <div class="line"><span>Why it fits</span><strong>Minimal, fast, premium</strong></div>
+              <div class="cta">
+                <button type="button">Add to cart</button>
+                <button class="secondary" type="button">Compare</button>
+              </div>
+              <img class="thumb" src="https://images.unsplash.com/photo-1496181133206-9fa0a77f59a3?auto=format&fit=crop&w=800&q=80" alt="Laptop setup">
+            </article>
+
+            <article class="ai-card">
+              <img class="thumb" src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80" alt="Workspace setup">
+              <h4>Nova Desk Setup</h4>
+              <div class="line"><span>Price</span><strong>₹86,400</strong></div>
+              <div class="line"><span>Rating</span><strong>4.8 ★</strong></div>
+              <div class="line"><span>Match</span><strong class="match">94%</strong></div>
+              <div class="line"><span>Why it fits</span><strong>Elegant & efficient</strong></div>
+              <div class="cta">
+                <button type="button">Add to cart</button>
+                <button class="secondary" type="button">Compare</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="ai-side">
+          <div class="stat-card">
+            <h3>Recommendations</h3>
+            <div class="stat-number">18</div>
+            <div class="stat-hint">AI matches this week</div>
+          </div>
+
+          <div class="stat-card">
+            <h3>Saved</h3>
+            <div class="stat-number">₹18.4K</div>
+            <div class="stat-hint">Compared with market average</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="productsSection">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Trending now</span>
+          <h2>Trending Now</h2>
+          <p>Curated for your creative, connected life.</p>
+        </div>
+        <button class="view-all" type="button" onclick="showAll()">View All →</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="deals-section" id="dealsSection">
+      <div class="deals-head">
+        <div>
+          <span class="eyebrow">Future drops</span>
+          <h2>Future Drops</h2>
+          <p>Upcoming releases with limited launch quantities.</p>
+        </div>
+        <div class="deal-clock" aria-label="Deals end in">
+          <span>drop in</span><b id="dealHours">08</b><i>:</i><b id="dealMinutes">42</b><i>:</i><b id="dealSeconds">16</b>
+        </div>
+        <div class="deal-actions">
+          <button class="carousel-arrow" type="button" onclick="scrollDeals(-1)" aria-label="Previous deals">←</button>
+          <button class="carousel-arrow" type="button" onclick="scrollDeals(1)" aria-label="Next deals">→</button>
+          <button class="view-all" type="button" onclick="showAll()">View All Drops</button>
+        </div>
+      </div>
+      <div class="deal-grid" id="dealGrid" tabindex="0" aria-label="Future drops"></div>
+    </section>
+
+    <section class="section" id="justForYouSection">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Picked for you</span>
+          <h2>Just for You</h2>
+          <p>Selected from your recent behavior and saved interests.</p>
+        </div>
+        <button class="view-all" type="button" onclick="showAll()">View All</button>
+      </div>
+      <div class="product-grid just-grid" id="justForYouGrid"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h3>Your bag</h3>
+      <button type="button" id="closeCart" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="totals">
+        <span>Subtotal</span>
+        <strong id="cartTotal">₹0</strong>
+      </div>
+      <button class="checkout" type="button">Proceed to checkout</button>
+    </div>
+  </aside>
+
+  <div class="modal product-modal" id="productModal" aria-label="Product preview">
+    <button class="modal-close" type="button" onclick="closeProduct()" aria-label="Close product preview">✕</button>
+    <div class="product-modal-body">
+      <div class="product-gallery"><img id="detailImage" src="" alt="Product"></div>
+      <div class="product-content">
+        <span class="eyebrow" id="detailCat">Catalog</span>
+        <h3 id="detailName">Product</h3>
+        <div class="detail-rating" id="detailRating">4.5 <span>★</span></div>
+        <div class="detail-price-row">
+          <strong id="detailPrice">₹0</strong>
+          <span id="detailOffer">0% off</span>
+        </div>
+        <p id="detailDescription">Product description</p>
+        <div class="pin-check">
+          <label for="pincodeInput">Delivery pincode</label>
+          <div class="pin-row">
+            <input id="pincodeInput" type="text" maxlength="6" placeholder="Enter pincode">
+            <button type="button" onclick="checkDelivery()">Check</button>
+          </div>
+          <small id="deliveryMessage">Enter your pincode to check estimated delivery date.</small>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary" type="button" id="detailAdd">Add to bag</button>
+          <button type="button" id="detailBuy">Buy now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal checkout-modal" id="checkoutModal" aria-label="Checkout">
+    <button class="modal-close" type="button" onclick="closeCheckout()" aria-label="Close checkout">✕</button>
+    <div class="checkout-inner">
+      <div class="checkout-form-wrap">
+        <h3>Checkout</h3>
+        <div class="checkout-form-grid">
+          <input id="customerName" type="text" placeholder="Full name">
+          <input id="customerPhone" type="tel" placeholder="Mobile number">
+          <input id="customerPin" type="text" maxlength="6" placeholder="Pincode">
+          <input id="customerCity" type="text" placeholder="City">
+          <input id="customerState" type="text" placeholder="State">
+          <input id="customerHouse" type="text" placeholder="House / Flat / Building No.">
+          <textarea id="customerAddress" rows="3" placeholder="Full delivery address"></textarea>
+        </div>
+        <div class="payment-options">
+          <label><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
+          <label><input type="radio" name="payment" value="UPI"> UPI</label>
+          <label><input type="radio" name="payment" value="Card"> Card</label>
+        </div>
+        <label class="shipping-toggle"><input id="fastDelivery" type="checkbox"> Express delivery (+₹99)</label>
+      </div>
+
+      <div class="checkout-summary">
+        <h4>Order summary</h4>
+        <div id="checkoutItems" class="checkout-items"></div>
+        <div class="summary-row"><span>Subtotal</span><strong id="checkoutSubtotal">₹0</strong></div>
+        <div class="summary-row"><span>Delivery</span><strong id="checkoutDelivery">₹0</strong></div>
+        <div class="summary-row total"><span>Total</span><strong id="checkoutTotal">₹0</strong></div>
+        <button type="button" class="place-order" onclick="placeOrder()">Place order</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal success-modal" id="orderSuccess" aria-label="Order placed successfully">
+    <div class="success-box">
+      <div class="success-icon">✓</div>
+      <h3>Order placed successfully</h3>
+      <p>Your order <strong id="successOrderId">#TSA0000</strong> is confirmed.</p>
+      <p>Estimated delivery: <strong id="successDelivery">--</strong></p>
+      <p>Amount paid: <strong id="successTotal">₹0</strong></p>
+      <p>Payment method: <strong id="successPayment">Cash on Delivery</strong></p>
+      <button type="button" class="place-order" onclick="continueShopping()">Continue shopping</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="script.js"></script>
 </body>
 </html>
