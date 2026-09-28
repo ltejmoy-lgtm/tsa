@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 245" role="img" aria-labelledby="title description">
+  <title id="title">TSA Shop Smarter</title>
+  <desc id="description">TSA wordmark with a colorful shopping cart accent and Shop Smarter tagline.</desc>
+  <defs>
+    <linearGradient id="tsa-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#582cff"/>
+      <stop offset="0.48" stop-color="#00d5f5"/>
+      <stop offset="1" stop-color="#812cff"/>
+    </linearGradient>
+  </defs>
+  <g fill="#fff">
+    <path d="M30 24h184l-24 38c-5 8-13 12-24 12h-42v108H70V74H9z"/>
+    <path d="M215 24h171l-23 36c-6 9-15 14-27 14h-82c-18 0-28 6-28 16 0 8 7 13 21 15l78 10c49 6 72 26 72 59 0 5-1 10-2 14H185l27-42h112c17 0 26-6 26-16 0-8-7-13-21-15l-79-10c-47-6-70-27-70-62 0-7 1-14 3-19z"/>
+    <path d="M365 182 444 24h48l86 158h-57l-53-105-52 105z"/>
+  </g>
+  <path d="M30 24h184l-24 38c-5 8-13 12-24 12H9z" fill="url(#tsa-accent)"/>
+  <path d="M441 125h57l-13 22h-51c-6 0-9-3-9-8s5-9 16-14zm-8 29h48l-12 20h-39c-6 0-9-3-9-8s4-9 12-12zm-3 27a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm34 0a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" fill="url(#tsa-accent)"/>
+  <path d="M17 222h70m406 0h70" fill="none" stroke="url(#tsa-accent)" stroke-linecap="round" stroke-width="5"/>
+  <text x="290" y="231" fill="#fff" font-family="Arial, sans-serif" font-size="27" font-weight="500" letter-spacing="12" text-anchor="middle">SHOP SMARTER</text>
+</svg>

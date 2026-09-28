@@ -8,26 +8,27 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TSA — The Future of Shopping</title>
-  <meta name="description" content="Premium futuristic shopping experience for tech, fashion, lifestyle, and AI-curated essentials.">
+  <title>TSA | Timeless Essentials</title>
+  <meta name="description" content="Discover timeless essentials across fashion, home, electronics, and everyday living at TSA.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="topbar">
     <div class="nav">
       <a class="logo" href="index.php" aria-label="TSA Shop">
-        <span class="logo-mark" aria-hidden="true"><b>T</b><i>S</i></span>
-        <span class="logo-word">TSA<span>.</span></span>
-        <small>FUTURE EDIT</small>
+        <img src="assets/tsa-logo.svg" alt="TSA Shop Smarter" width="145" height="62">
       </a>
 
-      <button class="location" type="button" onclick="showToast('Delivery is available across India with standard and express shipping.', 'info')">
-        <span class="location-pin" aria-hidden="true"></span>
-        <span>Deliver to<br><b>India</b></span>
-      </button>
+      <nav class="editorial-links" aria-label="Main navigation">
+        <a class="is-active" href="#home">Home</a>
+        <a href="#productsSection">Shop</a>
+        <a href="#categorySection">Collections</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
 
       <div class="search-wrap">
         <input id="searchInput" type="search" placeholder="Search for products, brands and more" autocomplete="off">
@@ -43,12 +44,12 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
           <a class="nav-link" href="auth/register.php">Register</a>
         <?php endif; ?>
 
-        <button class="wishlist-btn" id="wishlistBtn" type="button" aria-label="View wishlist">
+        <button class="wishlist-btn icon-action" id="wishlistBtn" type="button" aria-label="View wishlist" title="Wishlist">
           <span aria-hidden="true">♡</span><span>Wishlist</span>
         </button>
 
-        <button class="cart-btn" id="cartBtn" type="button" aria-label="View Cart">
-          <span aria-hidden="true">Bag</span> <b id="cartCount">0</b>
+        <button class="cart-btn icon-action" id="cartBtn" type="button" aria-label="View Cart" title="Shopping bag">
+          <span aria-hidden="true">♧</span><b id="cartCount">0</b>
         </button>
       </div>
     </div>
@@ -59,158 +60,48 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
   </nav>
 
   <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow">Built for what’s next</span>
-        <h1>THE FUTURE OF<br><strong>SHOPPING</strong> IS HERE.</h1>
-        <p>Discover products designed for the way you live, work, and create — with intelligence, elegance, and a better everyday ritual.</p>
-        <div class="hero-actions">
-          <button class="shop-now" type="button" onclick="scrollToProducts()">Explore Collection</button>
-          <button class="hero-secondary" type="button" onclick="scrollToCategories()">Discover What’s New</button>
-        </div>
-        <div class="hero-meta">
-          <span class="meta-pill">New drop</span>
-          <span class="meta-pill">AI curated</span>
-          <span class="meta-pill">Free shipping</span>
-        </div>
+    <section class="editorial-hero" id="home" aria-label="TSA new collection">
+      <img class="editorial-hero-image" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2200&q=88" alt="Model wearing a contemporary neutral-toned outfit" fetchpriority="high">
+      <div class="editorial-hero-copy">
+        <span class="eyebrow">New collection</span>
+        <h1>Timeless<br>by nature.</h1>
+        <p>Thoughtful essentials for everyday living.</p>
+        <button class="hero-shop-button" type="button" onclick="filterCat('Fashion'); scrollToProducts()">Shop collection <span aria-hidden="true">→</span></button>
       </div>
-
-      <div class="hero-visual">
-        <div class="hero-glow"></div>
-        <div class="hero-product">
-          <div class="float-badge one">New drop</div>
-          <div class="float-badge two">Limited</div>
-          <div class="float-badge three">AI curated</div>
-          <div class="float-badge four">Free shipping</div>
-          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80" alt="Premium futuristic product showcase">
-        </div>
-      </div>
+      <div class="hero-pagination" aria-label="Collection slide 1 of 3"><span class="active"></span><span></span><span></span></div>
     </section>
 
-    <section class="section" id="categorySection">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Smart discovery</span>
-          <h2>What are you looking for?</h2>
-        </div>
+    <div class="promise-strip" aria-label="TSA service highlights">
+      <div><span class="promise-icon" aria-hidden="true">✦</span><span><b>Thoughtful quality</b><small>Made for everyday use</small></span></div>
+      <div><span class="promise-icon" aria-hidden="true">◇</span><span><b>Timeless design</b><small>Easy to wear, easy to live with</small></span></div>
+      <div><span class="promise-icon" aria-hidden="true">□</span><span><b>Delivery across India</b><small>Carefully packed for you</small></span></div>
+    </div>
+
+    <section class="editorial-categories" id="categorySection">
+      <div class="editorial-section-heading">
+        <span class="eyebrow">Explore the edit</span>
+        <h2>Shop by category</h2>
       </div>
       <div class="category-cards" id="categoryCards"></div>
-    </section>
-
-    <section class="section" id="assistantSection">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">AI shopping assistant</span>
-          <h2>Shop with intelligence.</h2>
-        </div>
-      </div>
-
-      <div class="ai-shell">
-        <div class="ai-panel">
-          <div class="ai-query">
-            <span class="ai-orb" aria-hidden="true"></span>
-            <input value="I need a minimalist laptop setup under ₹1,00,000." aria-label="AI shopping prompt" />
-            <button type="button">Generate setup</button>
-          </div>
-
-          <div class="ai-inline-tag">
-            <span class="query-chip">Laptop setup</span>
-          </div>
-
-          <div class="ai-results">
-            <article class="ai-card">
-              <h4>Orbital Pro 14</h4>
-              <div class="line"><span>Price</span><strong>₹94,999</strong></div>
-              <div class="line"><span>Rating</span><strong>4.9 ★</strong></div>
-              <div class="line"><span>Match</span><strong class="match">96%</strong></div>
-              <div class="line"><span>Why it fits</span><strong>Minimal, fast, premium</strong></div>
-              <div class="cta">
-                <button type="button">Add to cart</button>
-                <button class="secondary" type="button">Compare</button>
-              </div>
-              <img class="thumb" src="https://images.unsplash.com/photo-1496181133206-9fa0a77f59a3?auto=format&fit=crop&w=800&q=80" alt="Laptop setup">
-            </article>
-
-            <article class="ai-card">
-              <img class="thumb" src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80" alt="Workspace setup">
-              <h4>Nova Desk Setup</h4>
-              <div class="line"><span>Price</span><strong>₹86,400</strong></div>
-              <div class="line"><span>Rating</span><strong>4.8 ★</strong></div>
-              <div class="line"><span>Match</span><strong class="match">94%</strong></div>
-              <div class="line"><span>Why it fits</span><strong>Elegant & efficient</strong></div>
-              <div class="cta">
-                <button type="button">Add to cart</button>
-                <button class="secondary" type="button">Compare</button>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div class="ai-side">
-          <div class="stat-card">
-            <h3>Recommendations</h3>
-            <div class="stat-number">18</div>
-            <div class="stat-hint">AI matches this week</div>
-          </div>
-
-          <div class="stat-card">
-            <h3>Saved</h3>
-            <div class="stat-number">₹18.4K</div>
-            <div class="stat-hint">Compared with market average</div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="section" id="productsSection">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Trending now</span>
-          <h2>Trending Now</h2>
-          <p>Curated for your creative, connected life.</p>
+          <span class="eyebrow">The latest from TSA</span>
+          <h2>New arrivals</h2>
         </div>
-        <button class="view-all" type="button" onclick="showAll()">View All →</button>
+        <button class="arrivals-link" type="button" onclick="showAll()">View all <span aria-hidden="true">→</span></button>
       </div>
       <div class="product-grid" id="productGrid"></div>
-    </section>
-
-    <section class="deals-section" id="dealsSection">
-      <div class="deals-head">
-        <div>
-          <span class="eyebrow">Future drops</span>
-          <h2>Future Drops</h2>
-          <p>Upcoming releases with limited launch quantities.</p>
-        </div>
-        <div class="deal-clock" aria-label="Deals end in">
-          <span>drop in</span><b id="dealHours">08</b><i>:</i><b id="dealMinutes">42</b><i>:</i><b id="dealSeconds">16</b>
-        </div>
-        <div class="deal-actions">
-          <button class="carousel-arrow" type="button" onclick="scrollDeals(-1)" aria-label="Previous deals">←</button>
-          <button class="carousel-arrow" type="button" onclick="scrollDeals(1)" aria-label="Next deals">→</button>
-          <button class="view-all" type="button" onclick="showAll()">View All Drops</button>
-        </div>
-      </div>
-      <div class="deal-grid" id="dealGrid" tabindex="0" aria-label="Future drops"></div>
-    </section>
-
-    <section class="section" id="justForYouSection">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Picked for you</span>
-          <h2>Just for You</h2>
-          <p>Selected from your recent behavior and saved interests.</p>
-        </div>
-        <button class="view-all" type="button" onclick="showAll()">View All</button>
-      </div>
-      <div class="product-grid just-grid" id="justForYouGrid"></div>
     </section>
   </main>
 
   <footer>
     <div class="footer-main">
       <div>
-        <div class="footer-logo"><span class="footer-mark">TS</span><span>TSA<span>.</span></span></div>
-        <p>The premium future of digital shopping. Curated for your lifestyle, work, and ambition.</p>
+        <div class="footer-logo"><img src="assets/tsa-logo.svg" alt="TSA Shop Smarter" width="130" height="55"></div>
+        <p>Everyday products for your home, work, and life.</p>
       </div>
       <div>
         <h4>About</h4>
@@ -378,6 +269,6 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

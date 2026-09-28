@@ -7,7 +7,7 @@ let cart = [];
 let allProducts = [];
 let products = [];
 let visibleCount = 50;
-let currentCategory = "Top Offers";
+let currentCategory = "All Products";
 let currentProduct = null;
 let wishlist = [];
 let toastTimer = null;
@@ -239,7 +239,7 @@ const categories = [
   ["Beauty", "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=500&q=80"]
 ];
 
-const navCats = ["Top Offers", "Mobiles", "Electronics", "Fashion", "Footwear", "Home", "Appliances", "Beauty", "Grocery", "Sports"];
+const navCats = ["All Products", "Mobiles", "Electronics", "Fashion", "Footwear", "Home", "Appliances", "Beauty", "Grocery", "Sports"];
 
 // ----------------------------------------------------------
 // Cart Helpers
@@ -441,8 +441,7 @@ async function loadCatalog() {
         renderNav();
         renderCategoryCards();
         renderDeals();
-        renderJustForYou();
-        filterCat("Top Offers");
+        filterCat("All Products");
         return;
       }
     }
@@ -457,8 +456,7 @@ async function loadCatalog() {
   renderNav();
   renderCategoryCards();
   renderDeals();
-  renderJustForYou();
-  filterCat("Top Offers");
+  filterCat("All Products");
 }
 
 // ----------------------------------------------------------
@@ -502,7 +500,7 @@ function renderProducts(list = products, append = false, targetId = "productGrid
             ${money(price)}
             ${oldPrice > price ? `<span class="old">${money(oldPrice)}</span><span class="off">${off}% off</span>` : ''}
           </div>
-          <button class="add" type="button" onclick="event.stopPropagation()" data-action="add-cart" data-id="${p.id}">Add to Cart</button>
+          <button class="add" type="button" onclick="event.stopPropagation(); addToCartById('${p.id}', 1)" data-action="add-cart" data-id="${p.id}">Add to Cart</button>
         </div>
       </article>
     `;
@@ -524,19 +522,17 @@ function renderNav() {
 function renderCategoryCards() {
   const cards = document.getElementById("categoryCards");
   if (!cards) return;
-  const descriptions = {
-    Mobiles: "Smart devices & accessories",
-    Electronics: "The tools that move you",
-    Fashion: "Trending everyday styles",
-    Footwear: "Made for every step",
-    Home: "Make your space better",
-    Beauty: "Rituals worth keeping"
-  };
-  cards.innerHTML = categories.map(c => `
-    <div class="category-card" onclick="filterCat('${c[0]}')" role="button" tabindex="0">
-      <img src="${c[1]}" alt="${c[0]}" loading="lazy">
-      <div class="category-copy"><span>${c[0]} <b aria-hidden="true">→</b></span><small>${descriptions[c[0]] || "Curated for you"}</small></div>
-    </div>
+  const featuredCategories = [
+    { name: "Fashion", label: "Fashion", note: "Everyday style", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=85" },
+    { name: "Electronics", label: "Accessories & tech", note: "Useful by design", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=85" },
+    { name: "Home", label: "Home", note: "Comforts for living", image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=85" },
+    { name: "Beauty", label: "Beauty", note: "Everyday rituals", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=800&q=85" }
+  ];
+  cards.innerHTML = featuredCategories.map(category => `
+    <button class="category-card" onclick="filterCat('${category.name}'); scrollToProducts()" type="button" aria-label="Shop ${category.label}">
+      <img src="${category.image}" alt="${category.label}" loading="lazy">
+      <span class="category-copy"><span>${category.label} <b aria-hidden="true">→</b></span><small>${category.note}</small></span>
+    </button>
   `).join("");
 }
 
@@ -551,33 +547,9 @@ function renderDeals() {
   dealGrid.innerHTML = deals.map(p => `
     <article class="deal-card" onclick="openProduct('${p.id}')">
       <div class="deal-image"><span>${Number(p.discount || 0)}% OFF</span><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
-      <div class="deal-info"><small>${p.cat}</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><del>${money(p.old)}</del><button type="button" onclick="event.stopPropagation()" data-action="add-cart" data-id="${p.id}">Add to bag</button></div>
+      <div class="deal-info"><small>${p.cat}</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><del>${money(p.old)}</del><button type="button" onclick="event.stopPropagation(); addToCartById('${p.id}', 1)" data-action="add-cart" data-id="${p.id}">Add to bag</button></div>
     </article>
   `).join("");
-}
-
-function renderJustForYou() {
-  renderProducts([...allProducts].slice(0, 8), false, "justForYouGrid");
-}
-
-function scrollDeals(direction) {
-  const rail = document.getElementById("dealGrid");
-  if (rail) rail.scrollBy({ left: direction * rail.clientWidth * 0.82, behavior: "smooth" });
-}
-
-function startDealClock() {
-  let remaining = 8 * 60 * 60 + 42 * 60 + 16;
-  const update = () => {
-    const hours = document.getElementById("dealHours");
-    const minutes = document.getElementById("dealMinutes");
-    const seconds = document.getElementById("dealSeconds");
-    if (hours) hours.textContent = String(Math.floor(remaining / 3600)).padStart(2, "0");
-    if (minutes) minutes.textContent = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
-    if (seconds) seconds.textContent = String(remaining % 60).padStart(2, "0");
-    remaining = remaining > 0 ? remaining - 1 : 8 * 60 * 60 + 42 * 60 + 16;
-  };
-  update();
-  window.setInterval(update, 1000);
 }
 
 function filterCat(cat) {
@@ -593,7 +565,7 @@ function filterCat(cat) {
   });
 
   let found = [];
-  if (cat === "Top Offers") {
+  if (cat === "All Products") {
     found = allProducts;
   } else {
     found = allProducts.filter(p => (p.cat || "").toLowerCase().includes(cat.toLowerCase()) || (p.category || "").toLowerCase().includes(cat.toLowerCase()));
@@ -602,18 +574,22 @@ function filterCat(cat) {
   const titleEl = document.querySelector("#productsSection h2");
   const metaEl = document.querySelector("#productsSection .section-head p");
 
-  if (titleEl) titleEl.textContent = cat === "Top Offers" ? "Trending Now" : `${cat} Catalog`;
-  if (metaEl) metaEl.textContent = cat === "Top Offers" ? "Top picks from our catalog at prices you'll love" : `Explore ${found.length} items in ${cat}`;
+  if (titleEl) titleEl.textContent = cat === "All Products" ? "New arrivals" : `${cat} edit`;
 
   renderProducts(found);
 }
 
 function showAll() {
-  filterCat("Top Offers");
+  filterCat("All Products");
 }
 
 function scrollToProducts() {
   const section = document.getElementById("productsSection");
+  if (section) section.scrollIntoView({ behavior: "smooth" });
+}
+
+function scrollToCategories() {
+  const section = document.getElementById("categorySection");
   if (section) section.scrollIntoView({ behavior: "smooth" });
 }
 
@@ -881,7 +857,7 @@ function search() {
   const titleEl = document.querySelector("#productsSection h2");
   const metaEl = document.querySelector("#productsSection .section-head p");
 
-  if (titleEl) titleEl.textContent = q ? `Search: "${q}"` : "Trending Now";
+  if (titleEl) titleEl.textContent = q ? `Search: "${q}"` : "New arrivals";
   if (metaEl) metaEl.textContent = `${found.length} product${found.length === 1 ? '' : 's'} found`;
 
   renderProducts(found);
@@ -939,7 +915,6 @@ function initShoppingUI() {
 document.addEventListener("DOMContentLoaded", function () {
   initShoppingUI();
   renderCart();
-  startDealClock();
   loadCatalog();
   window.addEventListener("scroll", () => {
     document.querySelector(".topbar")?.classList.toggle("is-scrolled", window.scrollY > 12);
