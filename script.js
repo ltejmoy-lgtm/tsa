@@ -357,6 +357,8 @@ function removeCart(index) {
 function renderCart() {
   const countEl = document.getElementById("cartCount");
   if (countEl) countEl.textContent = cartCount();
+  const mobileCountEl = document.getElementById("mobileCartCount");
+  if (mobileCountEl) mobileCountEl.textContent = cartCount();
 
   const itemsEl = document.getElementById("cartItems");
   const totalEl = document.getElementById("cartTotal");
@@ -646,7 +648,7 @@ function closeProduct() {
   if (overlay) overlay.classList.remove("show");
 }
 
-function checkDelivery() {
+async function checkDelivery() {
   const pinEl = document.getElementById("pincodeInput");
   const box = document.getElementById("deliveryMessage");
   if (!pinEl || !box) return;
@@ -658,13 +660,25 @@ function checkDelivery() {
     return;
   }
 
-  const days = (parseInt(pin.slice(-1), 10) % 3) + 3;
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  const date = d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-
-  box.textContent = `✓ Delivery available to ${pin}. Expected by ${date} (${days}–${days + 2} business days).`;
-  box.style.color = "#168c47";
+  box.textContent = "Checking delivery availability...";
+  box.style.color = "#667487";
+  try {
+    const weight = cart.reduce((sum, item) => sum + (Number(item.qty) || 1) * 0.5, 0);
+    const response = await fetch(
+      `api/shipping_serviceability.php?pincode=${encodeURIComponent(pin)}&weight=${encodeURIComponent(weight)}`,
+      { cache: "no-store" }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.success || !result.serviceable) {
+      throw new Error(result.message || "Delivery is not available for this pincode.");
+    }
+    const days = Number(result.delivery_days || 5);
+    box.textContent = `✓ Delivery available via ${result.courier || "partner courier"} in ${days} business day${days === 1 ? "" : "s"}.`;
+    box.style.color = "#168c47";
+  } catch (error) {
+    box.textContent = error.message || "Delivery could not be checked.";
+    box.style.color = "#d93025";
+  }
 }
 
 function buyCurrentProduct() {
@@ -762,64 +776,148 @@ function validateCheckout() {
   return true;
 }
 
-function placeOrder() {
-  if (!validateCheckout()) return;
-
-  const subtotal = cartSubtotal();
-  const fastDelivery = document.getElementById("fastDelivery")?.checked;
-  const delivery = fastDelivery ? 99 : (subtotal >= 499 ? 0 : 49);
-  const payment = document.querySelector('input[name="payment"]:checked')?.value || "Cash on Delivery";
-  const orderId = "TSA" + Date.now().toString().slice(-8);
-  const days = fastDelivery ? 2 : 5;
-  const deliveryDate = new Date();
-  deliveryDate.setDate(deliveryDate.getDate() + days);
-  const formattedDate = deliveryDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-
-  const orderRecord = {
-    id: orderId,
-    total: subtotal + delivery,
-    payment: payment,
-    date: formattedDate,
-    items: [...cart],
-    placedAt: new Date().toISOString()
-  };
-
-  // Save to persistent orders array in localStorage
-  try {
-    const existingOrders = JSON.parse(localStorage.getItem("tsa_orders") || "[]");
-    const updated = Array.isArray(existingOrders) ? existingOrders : [];
-    updated.push(orderRecord);
-    localStorage.setItem("tsa_orders", JSON.stringify(updated));
-  } catch (e) {
-    console.warn("Could not write order history:", e);
+async function openRazorpayCheckout(payload) {
+  if (!window.Razorpay) {
+    throw new Error("Payment checkout could not be loaded.");
   }
 
-  // Also save last order
-  localStorage.setItem("tsaLastOrder", JSON.stringify(orderRecord));
+  return new Promise((resolve, reject) => {
+    const options = {
+      key: payload.key_id,
+      amount: payload.amount,
+      currency: payload.currency,
+      name: "TSA Shop",
+      description: "Order " + payload.order_number,
+      order_id: payload.gateway_order_id,
+      prefill: {
+        name: payload.customer_name,
+        contact: payload.customer_phone
+      },
+      theme: { color: "#d4b783" },
+      handler: resolve,
+      modal: {
+        ondismiss: () => reject(new Error("Payment was cancelled."))
+      }
+    };
+    new window.Razorpay(options).open();
+  });
+}
 
-  // Populate success view
-  const successOrderId = document.getElementById("successOrderId");
-  const successDelivery = document.getElementById("successDelivery");
-  const successTotal = document.getElementById("successTotal");
-  const successPayment = document.getElementById("successPayment");
+async function placeOrder() {
+  if (!validateCheckout()) return;
 
-  if (successOrderId) successOrderId.textContent = "#" + orderId;
-  if (successDelivery) successDelivery.textContent = formattedDate;
-  if (successTotal) successTotal.textContent = money(orderRecord.total);
-  if (successPayment) successPayment.textContent = payment;
+  const fastDelivery = document.getElementById("fastDelivery")?.checked;
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || "Cash on Delivery";
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const placeButton = document.querySelector(".place-order");
+  if (placeButton) {
+    placeButton.disabled = true;
+    placeButton.textContent = "Placing Order...";
+  }
 
-  const checkoutModal = document.getElementById("checkoutModal");
-  const orderSuccess = document.getElementById("orderSuccess");
-  const overlay = document.getElementById("overlay");
+  try {
+    if (payment !== "Cash on Delivery") {
+      const createResponse = await fetch("api/razorpay_create.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({
+          customerName: document.getElementById("customerName")?.value.trim(),
+          customerPhone: document.getElementById("customerPhone")?.value.trim(),
+          customerPin: document.getElementById("customerPin")?.value.trim(),
+          customerCity: document.getElementById("customerCity")?.value.trim(),
+          customerState: document.getElementById("customerState")?.value.trim(),
+          customerHouse: document.getElementById("customerHouse")?.value.trim(),
+          customerAddress: document.getElementById("customerAddress")?.value.trim(),
+          deliveryMethod: fastDelivery ? "fast" : "standard",
+          paymentMethod: payment,
+          cart: cart.map(item => ({ id: item.id, qty: item.qty }))
+        })
+      });
+      const createResult = await createResponse.json();
+      if (!createResponse.ok || !createResult.success) {
+        throw new Error(createResult.message || "Could not start payment.");
+      }
 
-  if (checkoutModal) checkoutModal.classList.remove("show");
-  if (orderSuccess) orderSuccess.classList.add("show");
-  if (overlay) overlay.classList.add("show");
+      const gatewayResponse = await openRazorpayCheckout(createResult);
+      const verifyResponse = await fetch("api/razorpay_verify.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({
+          razorpay_order_id: gatewayResponse.razorpay_order_id,
+          razorpay_payment_id: gatewayResponse.razorpay_payment_id,
+          razorpay_signature: gatewayResponse.razorpay_signature,
+          local_order_id: createResult.local_order_id
+        })
+      });
+      const verifyResult = await verifyResponse.json();
+      if (!verifyResponse.ok || !verifyResult.success) {
+        throw new Error(verifyResult.message || "Could not verify payment.");
+      }
 
-  // Reset cart
-  cart = [];
-  saveCart();
-  renderCart();
+      document.getElementById("successOrderId").textContent = "#" + createResult.order_number;
+      document.getElementById("successDelivery").textContent =
+        fastDelivery ? "Within 1–3 days" : "Within 4–7 days";
+      document.getElementById("successTotal").textContent = money(createResult.amount / 100);
+      document.getElementById("successPayment").textContent = payment;
+      document.getElementById("checkoutModal")?.classList.remove("show");
+      document.getElementById("orderSuccess")?.classList.add("show");
+      document.getElementById("overlay")?.classList.add("show");
+      cart = [];
+      saveCart();
+      renderCart();
+      return;
+    }
+
+    const response = await fetch("api/place_order.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfToken
+      },
+      body: JSON.stringify({
+        customerName: document.getElementById("customerName")?.value.trim(),
+        customerPhone: document.getElementById("customerPhone")?.value.trim(),
+        customerPin: document.getElementById("customerPin")?.value.trim(),
+        customerCity: document.getElementById("customerCity")?.value.trim(),
+        customerState: document.getElementById("customerState")?.value.trim(),
+        customerHouse: document.getElementById("customerHouse")?.value.trim(),
+        customerAddress: document.getElementById("customerAddress")?.value.trim(),
+        deliveryMethod: fastDelivery ? "fast" : "standard",
+        paymentMethod: payment,
+        cart: cart.map(item => ({ id: item.id, qty: item.qty }))
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Could not place the order.");
+    }
+
+    document.getElementById("successOrderId").textContent = "#" + result.order_number;
+    document.getElementById("successDelivery").textContent = result.delivery_date;
+    document.getElementById("successTotal").textContent = money(result.total);
+    document.getElementById("successPayment").textContent = result.payment;
+
+    document.getElementById("checkoutModal")?.classList.remove("show");
+    document.getElementById("orderSuccess")?.classList.add("show");
+    document.getElementById("overlay")?.classList.add("show");
+
+    cart = [];
+    saveCart();
+    renderCart();
+  } catch (error) {
+    showToast(error.message || "Could not place the order.", "error");
+  } finally {
+    if (placeButton) {
+      placeButton.disabled = false;
+      placeButton.innerHTML = 'Place Order <span aria-hidden="true">→</span>';
+    }
+  }
 }
 
 function closeSuccess() {
@@ -867,6 +965,55 @@ function search() {
 // ----------------------------------------------------------
 // Event Listeners & Initialization
 // ----------------------------------------------------------
+function registerTsaApp() {
+  const installButton = document.getElementById("pwaInstallBtn");
+  const mobileCart = document.getElementById("mobileCartBtn");
+  const searchButton = document.querySelector('[data-mobile-nav="search"]');
+
+  if (mobileCart) {
+    mobileCart.onclick = openCart;
+  }
+  if (searchButton) {
+    searchButton.onclick = () => {
+      const searchInput = document.getElementById("searchInput");
+      searchInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => searchInput?.focus(), 300);
+    };
+  }
+
+  document.querySelectorAll(".mobile-nav-item").forEach(item => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll(".mobile-nav-item").forEach(link => link.classList.remove("is-active"));
+      item.classList.add("is-active");
+    });
+  });
+
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+  if (installButton) {
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+  }
+  window.addEventListener("appinstalled", () => {
+    if (installButton) installButton.hidden = true;
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(error => {
+      console.warn("TSA app service worker could not be registered:", error);
+    });
+  }
+}
+
 function initShoppingUI() {
   const cartBtn = document.getElementById("cartBtn");
   const detailAdd = document.getElementById("detailAdd");
@@ -916,6 +1063,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initShoppingUI();
   renderCart();
   loadCatalog();
+  registerTsaApp();
   window.addEventListener("scroll", () => {
     document.querySelector(".topbar")?.classList.toggle("is-scrolled", window.scrollY > 12);
   }, { passive: true });

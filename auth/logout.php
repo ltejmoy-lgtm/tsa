@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../config/helpers.php";
+tsa_start_secure_session();
 
 $_SESSION = [];
 

@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../config/helpers.php";
+tsa_start_secure_session();
 
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -16,27 +17,21 @@ if (!$db_connected || !$pdo) {
 }
 
 $userId = $_SESSION["user_id"] ?? null;
+if (!$userId) {
+    http_response_code(401);
+    echo json_encode(["success" => false, "message" => "Please sign in to view your orders.", "orders" => []]);
+    exit;
+}
 
 try {
-    if ($userId) {
-        $stmt = $pdo->prepare("
-            SELECT o.*, a.full_name, a.city, a.state
-            FROM orders o
-            LEFT JOIN addresses a ON o.address_id = a.id
-            WHERE o.user_id = ?
-            ORDER BY o.id DESC
-        ");
-        $stmt->execute([$userId]);
-    } else {
-        // Fallback to top recent orders
-        $stmt = $pdo->query("
-            SELECT o.*, a.full_name, a.city, a.state
-            FROM orders o
-            LEFT JOIN addresses a ON o.address_id = a.id
-            ORDER BY o.id DESC
-            LIMIT 10
-        ");
-    }
+    $stmt = $pdo->prepare("
+        SELECT o.*, a.full_name, a.city, a.state
+        FROM orders o
+        LEFT JOIN addresses a ON o.address_id = a.id
+        WHERE o.user_id = ?
+        ORDER BY o.id DESC
+    ");
+    $stmt->execute([$userId]);
 
     $orders = $stmt->fetchAll();
 
@@ -60,9 +55,11 @@ try {
     ]);
 
 } catch (PDOException $e) {
+    tsa_log_error("fetch_orders", $e);
+    http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message" => $e->getMessage(),
+        "message" => "Orders could not be loaded.",
         "orders" => []
     ]);
 }

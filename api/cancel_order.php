@@ -1,9 +1,16 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../config/helpers.php";
+tsa_start_secure_session();
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . "/../config/database.php";
+
+if (!tsa_verify_api_csrf()) {
+    http_response_code(403);
+    echo json_encode(["success" => false, "message" => "Invalid security token. Refresh and try again."]);
+    exit;
+}
 
 if (!$db_connected || !$pdo) {
     echo json_encode(["success" => false, "message" => "Database offline."]);
@@ -55,7 +62,35 @@ try {
 
     $updateStmt = $pdo->prepare("UPDATE orders SET order_status = 'cancelled', payment_status = CASE WHEN payment_status = 'paid' THEN 'refund_pending' ELSE payment_status END WHERE id = ?");
     $updateStmt->execute([$orderId]);
+
+    $statusStmt = $pdo->prepare("SELECT order_status, payment_status FROM orders WHERE id = ?");
+    $statusStmt->execute([$orderId]);
+    $status = $statusStmt->fetch();
+
+    $historyStmt = $pdo->prepare(
+        "INSERT INTO order_status_history
+         (order_id, order_status, payment_status, note, changed_by_user_id)
+         VALUES (?, ?, ?, 'Cancelled by customer', ?)"
+    );
+    $historyStmt->execute([
+        $orderId,
+        $status["order_status"],
+        $status["payment_status"],
+        $_SESSION["user_id"]
+    ]);
     $pdo->commit();
+
+    $email = isset($_SESSION["user_email"]) ? trim((string)$_SESSION["user_email"]) : "";
+    if ($email !== "") {
+        tsa_queue_notification(
+            $pdo,
+            (int)$_SESSION["user_id"],
+            "email",
+            $email,
+            "TSA Shop order cancelled",
+            "Order #" . $orderId . " has been cancelled."
+        );
+    }
 
     echo json_encode(["success" => true, "message" => "Order cancelled successfully.", "order_id" => $orderId]);
 } catch (Exception $e) {

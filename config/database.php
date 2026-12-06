@@ -1,9 +1,12 @@
 <?php
 
-$host = "localhost";
-$dbname = "tsa_shop";
-$username = "root";
-$password = "";
+require_once __DIR__ . "/helpers.php";
+tsa_load_env();
+
+$host = tsa_env("DB_HOST", "localhost");
+$dbname = tsa_env("DB_NAME", "tsa_shop");
+$username = tsa_env("DB_USER", "root");
+$password = tsa_env("DB_PASSWORD", "");
 
 $pdo = null;
 $db_connected = false;
@@ -24,7 +27,8 @@ try {
 } catch (PDOException $e) {
     $pdo = null;
     $db_connected = false;
-    $db_error = $e->getMessage();
+    tsa_log_error("database_connection", $e);
+    $db_error = null;
 }
 
 function get_db_connection() {

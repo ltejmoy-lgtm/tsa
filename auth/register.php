@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../config/helpers.php";
+tsa_start_secure_session();
 
 if (isset($_SESSION["user_id"])) {
     header("Location: ../dashboard.php");
@@ -17,6 +18,13 @@ $phone = "";
 $registration_success = false;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!tsa_verify_csrf()) {
+        $message = "Your session expired. Please refresh and try again.";
+        $message_type = "error";
+        $name = trim($_POST["name"] ?? "");
+        $email = trim($_POST["email"] ?? "");
+        $phone = trim($_POST["phone"] ?? "");
+    } else {
 
     $name = trim($_POST["name"] ?? "");
     $email = trim($_POST["email"] ?? "");
@@ -39,9 +47,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Please enter a valid 10-digit mobile number.";
         $message_type = "error";
 
-    } elseif (strlen($password) < 6) {
+    } elseif (strlen($password) < 8) {
 
-        $message = "Password must contain at least 6 characters.";
+        $message = "Password must contain at least 8 characters.";
         $message_type = "error";
 
     } elseif ($password !== $confirm_password) {
@@ -91,9 +99,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             }
         } catch (PDOException $e) {
-            $message = "Registration error: " . $e->getMessage();
+            tsa_log_error("registration", $e);
+            $message = "Registration is temporarily unavailable.";
             $message_type = "error";
         }
+    }
     }
 }
 
@@ -321,6 +331,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
         <?php else: ?>
             <form method="POST" action="register.php" novalidate>
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(tsa_csrf_token()); ?>">
                 <div class="form-group">
                     <label for="name">Full Name <span class="req">*</span></label>
                     <input

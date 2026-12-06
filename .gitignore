@@ -4,3 +4,5 @@ config/database.local.php
 *.log
 vendor/
 node_modules/
+backups/
+*.sql.gz

@@ -1,19 +1,54 @@
 <?php
-session_start();
+require_once __DIR__ . "/config/helpers.php";
+tsa_start_secure_session();
 $isLoggedIn = isset($_SESSION["user_id"]);
 $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
+$csrfToken = tsa_csrf_token();
+$siteUrl = rtrim((string)tsa_env("APP_URL", "http://localhost/tsa-shop"), "/");
+$canonicalUrl = $siteUrl . "/index.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TSA Shop">
+  <link rel="apple-touch-icon" href="assets/tsa-logo.svg">
+  <meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken); ?>">
   <title>TSA | Timeless Essentials</title>
   <meta name="description" content="Discover timeless essentials across fashion, home, electronics, and everyday living at TSA.">
+  <meta name="keywords" content="TSA Shop, fashion, electronics, home essentials, beauty, sports, India shopping">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="<?php echo htmlspecialchars($canonicalUrl); ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TSA Shop">
+  <meta property="og:title" content="TSA | Timeless Essentials">
+  <meta property="og:description" content="Discover timeless essentials across fashion, home, electronics, and everyday living at TSA.">
+  <meta property="og:url" content="<?php echo htmlspecialchars($canonicalUrl); ?>">
+  <meta property="og:image" content="<?php echo htmlspecialchars($siteUrl); ?>/assets/tsa-logo.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.json">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "TSA Shop",
+    "url": <?php echo json_encode($canonicalUrl); ?>,
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": <?php echo json_encode($siteUrl . "/index.php?q={search_term_string}"); ?>,
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=7">
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -39,6 +74,9 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
         <?php if ($isLoggedIn): ?>
           <a class="login-btn" id="accountBtn" href="dashboard.php"><?php echo htmlspecialchars($userName); ?></a>
           <a class="nav-link" href="auth/logout.php">Logout</a>
+          <?php if (($_SESSION["user_role"] ?? "") === "admin"): ?>
+            <a class="nav-link" href="admin/index.php">Admin</a>
+          <?php endif; ?>
         <?php else: ?>
           <a class="login-btn" id="loginBtn" href="auth/login.php">Login</a>
           <a class="nav-link" href="auth/register.php">Register</a>
@@ -105,24 +143,24 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
       </div>
       <div>
         <h4>About</h4>
-        <a href="#about">About TSA</a>
-        <a href="#contact">Contact</a>
-        <a href="#careers">Careers</a>
-        <a href="#press">Press</a>
+        <a href="pages.php?page=about">About TSA</a>
+        <a href="pages.php?page=contact">Contact</a>
+        <a href="pages.php?page=careers">Careers</a>
+        <a href="pages.php?page=press">Press</a>
       </div>
       <div>
         <h4>Support</h4>
-        <a href="#payments">Payments</a>
-        <a href="#shipping">Shipping</a>
-        <a href="#returns">Returns</a>
-        <a href="#faq">FAQ</a>
+        <a href="pages.php?page=payments">Payments</a>
+        <a href="pages.php?page=shipping">Shipping</a>
+        <a href="pages.php?page=returns">Returns</a>
+        <a href="pages.php?page=faq">FAQ</a>
       </div>
       <div>
         <h4>Legal</h4>
-        <a href="#terms">Terms</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#security">Security</a>
-        <a href="#compliance">Compliance</a>
+        <a href="pages.php?page=terms">Terms</a>
+        <a href="pages.php?page=privacy">Privacy</a>
+        <a href="pages.php?page=security">Security</a>
+        <a href="pages.php?page=compliance">Compliance</a>
       </div>
       <div>
         <h4>Connect</h4>
@@ -268,6 +306,31 @@ $userName = $isLoggedIn ? $_SESSION["user_name"] : "";
       <?php endif; ?>
     </div>
   </div>
+
+  <nav class="mobile-app-nav" aria-label="Mobile app navigation">
+    <a href="#home" class="mobile-nav-item is-active" data-mobile-nav="home">
+      <span aria-hidden="true">⌂</span><small>Home</small>
+    </a>
+    <button type="button" class="mobile-nav-item" data-mobile-nav="search">
+      <span aria-hidden="true">⌕</span><small>Search</small>
+    </button>
+    <button type="button" class="mobile-nav-item" id="mobileCartBtn" data-mobile-nav="cart">
+      <span aria-hidden="true">♧</span><b id="mobileCartCount">0</b><small>Bag</small>
+    </button>
+    <?php if ($isLoggedIn): ?>
+      <a href="dashboard.php" class="mobile-nav-item" data-mobile-nav="account">
+        <span aria-hidden="true">◯</span><small>Account</small>
+      </a>
+    <?php else: ?>
+      <a href="auth/login.php" class="mobile-nav-item" data-mobile-nav="account">
+        <span aria-hidden="true">◯</span><small>Login</small>
+      </a>
+    <?php endif; ?>
+  </nav>
+
+  <button class="pwa-install" id="pwaInstallBtn" type="button" hidden>
+    Install TSA App
+  </button>
 
   <script src="script.js?v=4"></script>
 </body>

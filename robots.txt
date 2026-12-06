@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /config/
+Disallow: /dashboard.php
+
+Sitemap: http://localhost/tsa-shop/sitemap.php

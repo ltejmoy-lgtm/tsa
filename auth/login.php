@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../config/helpers.php";
+tsa_start_secure_session();
 
 if (isset($_SESSION["user_id"])) {
     header("Location: ../dashboard.php");
@@ -14,11 +15,21 @@ $message_type = "";
 $email = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!tsa_verify_csrf()) {
+        $message = "Your session expired. Please refresh and try again.";
+        $message_type = "error";
+        $email = trim($_POST["email"] ?? "");
+    } else {
 
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    if ($email === "" || $password === "") {
+    if (tsa_login_is_limited()) {
+
+        $message = "Too many login attempts. Please wait 15 minutes and try again.";
+        $message_type = "error";
+
+    } elseif ($email === "" || $password === "") {
 
         $message = "Please enter both your email address and password.";
         $message_type = "error";
@@ -49,20 +60,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["user_name"] = $user["name"];
                 $_SESSION["user_email"] = $user["email"];
                 $_SESSION["user_role"] = $user["role"];
+                tsa_clear_login_attempts();
 
                 header("Location: ../dashboard.php");
                 exit;
 
             } else {
 
+                tsa_record_failed_login();
                 $message = "Invalid email address or password.";
                 $message_type = "error";
 
             }
         } catch (PDOException $e) {
-            $message = "Authentication query error: " . $e->getMessage();
+            tsa_log_error("login", $e);
+            $message = "Authentication is temporarily unavailable.";
             $message_type = "error";
         }
+    }
     }
 }
 
@@ -263,6 +278,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
 
         <form method="POST" action="login.php" novalidate>
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(tsa_csrf_token()); ?>">
             <div class="form-group">
                 <label for="email">Email Address</label>
                 <div class="input-wrap">

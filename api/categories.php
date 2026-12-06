@@ -3,6 +3,7 @@
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . "/../config/database.php";
+header("Cache-Control: public, max-age=300");
 
 if (!$db_connected || !$pdo) {
     echo json_encode([
